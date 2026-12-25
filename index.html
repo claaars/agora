@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agora</title>
+<meta name="claude:search" content="Une petite app pour entretenir sa culture philosophique : des fiches tirées au hasard sur des philosophes, des notions, des mots et des courants, entrecoupées de quiz à choix multiple. Un onglet range par catégorie tout ce qui a déjà été vu. Style carte unique sur fond bleu lapis, comme des flashcards.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f6f9,#0f1222);--card:light-dark(#fff,#191d33);--ink:light-dark(#151826,#eceef7);--mute:light-dark(#5b6075,#a3a8c0);
+--lapis:light-dark(#2337a8,#1b2a80);--on:#fff;--acc:light-dark(#e8492c,#ff7a5c);--line:light-dark(#e2e4ee,#2a2f4d);
+--ok:light-dark(#1f7a4a,#5fd39a);--ko:light-dark(#c0362c,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--lapis);color:var(--on)}
+.bar{max-width:880px;margin:auto;padding:14px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.bar h1{font-size:28px;flex:1}
+nav{display:flex;gap:4px;background:rgb(255 255 255/.12);padding:4px;border-radius:999px}
+nav button{border:0;background:none;color:var(--on);padding:10px 18px;border-radius:999px;min-height:44px;font-weight:500}
+nav button[aria-selected=true]{background:#fff;color:#1b2a80}
+.hero{background:var(--lapis);padding:8px 16px 120px}
+.prog{max-width:760px;margin:auto;color:rgb(255 255 255/.85);font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.track{height:6px;background:rgb(255 255 255/.2);border-radius:3px;margin:8px auto 0;max-width:760px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--acc);transition:width .4s}
+main{max-width:760px;margin:-104px auto 48px;padding:0 16px}
+.card{background:var(--card);border-radius:20px;padding:clamp(22px,5vw,44px);box-shadow:0 20px 50px -20px rgb(10 20 80/.35);animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}.track i{transition:none}}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--acc);margin-bottom:10px}
+.card h2{font-size:clamp(32px,6vw,46px);line-height:1.05}
+.sub{color:var(--mute);margin:8px 0 18px}
+.lead{font-size:17px;margin:0 0 20px}
+.pts{display:grid;gap:12px;margin:0 0 20px;padding:0;list-style:none}
+.pts li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:14px;padding-top:12px;border-top:1px solid var(--line)}
+.pts b{font-weight:600;color:var(--lapis)}
+:root[data-theme=dark] .pts b{color:#9fb0ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pts b{color:#9fb0ff}}
+@media(max-width:520px){.pts li{grid-template-columns:1fr;gap:2px}}
+blockquote{margin:0 0 20px;padding:16px 20px;border-radius:12px;background:light-dark(#eef0fb,#222849);font-family:"Young Serif",Georgia,serif;font-size:19px;line-height:1.4}
+blockquote cite{display:block;font:14px/1.4 Inter,sans-serif;color:var(--mute);margin-top:8px;font-style:normal}
+.works{font-size:14px;color:var(--mute);margin:0}
+.works em{color:var(--ink)}
+.acts{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;align-items:center}
+.btn{border:0;background:var(--acc);color:#fff;padding:12px 26px;border-radius:999px;min-height:48px;font-weight:600;font-size:16px}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);padding:12px 20px;border-radius:999px;min-height:44px}
+.hint{font-size:13px;color:var(--mute);margin-left:auto}
+.opts{display:grid;gap:10px;margin:22px 0 0}
+.opt{text-align:start;border:2px solid var(--line);background:none;color:var(--ink);padding:14px 18px;border-radius:14px;min-height:52px;font-size:16px}
+.opt:hover:not(:disabled){border-color:var(--lapis)}
+.opt.ok{border-color:var(--ok);background:light-dark(#e6f5ec,#123526)}
+.opt.ko{border-color:var(--ko);background:light-dark(#fbe9e7,#3a1a18)}
+.opt:disabled{cursor:default}
+.fb{margin-top:16px;font-weight:500}
+.fb small{display:block;font-weight:400;color:var(--mute);margin-top:4px;font-size:15px}
+.qtitle{font-size:clamp(24px,4.5vw,32px);line-height:1.2}
+/* Acquis */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.chip{border:1px solid rgb(255 255 255/.35);background:none;color:#fff;padding:8px 16px;border-radius:999px;min-height:44px}
+.chip[aria-pressed=true]{background:#fff;color:#1b2a80;border-color:#fff}
+.search{width:100%;padding:12px 16px;border-radius:12px;border:0;font-size:16px;background:var(--card);color:var(--ink)}
+.list{background:var(--card);border-radius:20px;overflow:hidden;box-shadow:0 20px 50px -20px rgb(10 20 80/.35)}
+.grp h3{font-size:22px;padding:20px 22px 6px}
+.grp h3 span{font:500 14px Inter,sans-serif;color:var(--mute);margin-left:6px}
+details{border-top:1px solid var(--line)}
+summary{padding:14px 22px;cursor:pointer;display:flex;gap:10px;align-items:baseline;list-style:none;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";color:var(--acc);font-weight:600;width:1em}
+details[open] summary::before{content:"–"}
+summary b{font-weight:600}summary small{color:var(--mute)}
+details .in{padding:0 22px 18px 46px}
+details .in .pts li{grid-template-columns:7.5em minmax(0,1fr)}
+@media(max-width:520px){details .in{padding-left:22px}details .in .pts li{grid-template-columns:1fr}}
+.empty{padding:28px 22px;color:var(--mute)}
+.stats{display:flex;gap:28px;flex-wrap:wrap;color:#fff;margin:0 0 16px}
+.stats div{font-size:14px;opacity:.85}.stats b{display:block;font:400 30px/1.1 "Young Serif",serif;opacity:1}
+[hidden]{display:none!important}
+.sync{font-size:13px;color:var(--mute);text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<header><div class="bar"><h1>Agora</h1>
+<nav role="tablist"><button role="tab" id="t-learn" aria-selected="true">Découvrir</button><button role="tab" id="t-seen" aria-selected="false">Mes acquis</button></nav></div></header>
+
+<section id="v-learn">
+ <div class="hero"><div class="prog"><span id="pcount">Chargement…</span><span id="pquiz"></span></div><div class="track"><i id="pbar" style="width:0"></i></div></div>
+ <main><div id="stage" class="card"><p class="lead">Chargement…</p></div><p class="sync" id="sync"></p></main>
+</section>
+
+<section id="v-seen" hidden>
+ <div class="hero"><div style="max-width:760px;margin:auto">
+  <div class="stats" id="stats"></div>
+  <div class="chips" id="chips"></div>
+  <input class="search" id="q" type="search" placeholder="Rechercher un nom, un mot, une notion…" aria-label="Rechercher">
+ </div></div>
+ <main><div class="list" id="list"></div></main>
+</section>
+
+<script src="data.js"></script>
+<script>
+{
+const F=window.FICHES||[],QZ=window.QUIZ||[],byId=Object.fromEntries(F.map(f=>[f.id,f]));
+const CATS={philo:["Philosophes","Philosophe"],notion:["Notions","Notion"],mot:["Mots","Mot"],courant:["Courants","Courant"]};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// ── état : {seen:{id:timestamp}, ok, total}
+const LS="agora-progress-v1";
+let S={seen:{},ok:0,total:0};
+try{const l=JSON.parse(localStorage.getItem(LS)||"null");if(l&&l.seen)S=l}catch(e){}
+let db=null,ref=null,saveT=null,sinceQuiz=0,cur=null,filter="all";
+
+function save(){
+ try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+ if(!ref)return;
+ clearTimeout(saveT);saveT=setTimeout(()=>ref.set({seen:S.seen,ok:S.ok,total:S.total}).catch(()=>{}),800);
+}
+function merge(r){
+ if(!r||!r.seen)return;
+ for(const[k,v]of Object.entries(r.seen))if(!S.seen[k]||S.seen[k]<v)S.seen[k]=v;
+ if((r.total|0)>S.total){S.total=r.total|0;S.ok=r.ok|0}
+}
+
+// ── rendu d'une fiche
+function body(f){
+ let h=`<p class="lead">${f.lead}</p>`;
+ if(f.pts)h+=`<ul class="pts">${f.pts.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join("")}</ul>`;
+ if(f.q)h+=`<blockquote>« ${f.q.t} »<cite>${f.q.s}</cite></blockquote>`;
+ if(f.works)h+=`<p class="works">À lire : ${f.works.map(([w,y])=>`<em>${w}</em>${y?` (${y})`:""}`).join(" · ")}</p>`;
+ return h;
+}
+function showFiche(f){
+ cur={type:"f",id:f.id};
+ const isNew=!S.seen[f.id];
+ S.seen[f.id]=Date.now();save();
+ $("stage").innerHTML=`<span class="tag">${CATS[f.cat][1]}${isNew?"":" · à revoir"}</span><h2>${f.t}</h2>${f.sub!==CATS[f.cat][1]?`<p class="sub">${f.sub}</p>`:`<div style="height:16px"></div>`}${body(f)}
+ <div class="acts"><button class="btn" id="next">Suivant</button><span class="hint">ou touche →</span></div>`;
+ $("next").onclick=next;$("next").focus({preventScroll:true});
+ prog();
+}
+
+// ── tirage : priorité au non-vu, sinon au plus anciennement vu
+function draw(){
+ const unseen=F.filter(f=>!S.seen[f.id]&&f.id!==cur?.id);
+ if(unseen.length)return pick(unseen);
+ const old=F.filter(f=>f.id!==cur?.id).sort((a,b)=>S.seen[a.id]-S.seen[b.id]);
+ return pick(old.slice(0,Math.max(5,Math.ceil(old.length/4))));
+}
+function next(){
+ const n=Object.keys(S.seen).length;
+ sinceQuiz++;
+ if(n>=3&&sinceQuiz>=2&&Math.random()<(sinceQuiz>=5?1:.3)){sinceQuiz=0;showQuiz(makeQuiz())}
+ else showFiche(draw());
+ scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+}
+
+// ── quiz générés depuis les fiches déjà vues (+ questions rédigées)
+function makeQuiz(){
+ const seen=F.filter(f=>S.seen[f.id]);
+ const P=F.filter(f=>f.cat==="philo"),M=F.filter(f=>f.cat==="mot");
+ const gens=[];
+ const sp=seen.filter(f=>f.cat==="philo");
+ const withQ=sp.filter(f=>f.q);
+ if(withQ.length)gens.push(()=>{const f=pick(withQ);return{q:"Qui a écrit ou dit :",quote:f.q.t,a:f.t,w:shuffle(P.filter(p=>p.id!==f.id)).slice(0,3).map(p=>p.t),x:`${f.t}, ${f.q.s}.`,ref:f.id}});
+ const withW=sp.filter(f=>f.works);
+ if(withW.length)gens.push(()=>{const f=pick(withW),w=pick(f.works);return{q:`Qui est l'auteur de « ${w[0]} » ?`,a:f.t,w:shuffle(P.filter(p=>p.id!==f.id)).slice(0,3).map(p=>p.t),x:`${w[0]}${w[1]?" ("+w[1]+")":""} est de ${f.t}.`,ref:f.id}});
+ const withP=sp.filter(f=>f.pts&&f.pts.length);
+ if(withP.length)gens.push(()=>{const f=pick(withP),p=pick(f.pts);return{q:`Quel philosophe défend cette vision (${p[0].toLowerCase()}) ?`,quote:p[1],a:f.t,w:shuffle(P.filter(x=>x.id!==f.id)).slice(0,3).map(x=>x.t),x:`C'est la vision de ${f.t}.`,ref:f.id}});
+ const sm=seen.filter(f=>f.cat==="mot");
+ if(sm.length){
+  gens.push(()=>{const f=pick(sm);return{q:"Quel mot correspond à cette définition ?",quote:f.d,a:f.t,w:shuffle(M.filter(m=>m.id!==f.id)).slice(0,3).map(m=>m.t),x:f.lead,ref:f.id}});
+  gens.push(()=>{const f=pick(sm);return{q:`Que signifie « ${f.t} » ?`,a:f.d,w:shuffle(M.filter(m=>m.id!==f.id)).slice(0,3).map(m=>m.d),x:f.lead,ref:f.id}});
+ }
+ const N=F.filter(f=>f.cat==="notion"),sn=seen.filter(f=>f.cat==="notion");
+ if(sn.length)gens.push(()=>{const f=pick(sn),p=pick(f.pts);const names=f.pts.map(x=>x[0]);const others=shuffle([...new Set(N.flatMap(n=>n.pts.map(x=>x[0])))].filter(n=>!names.includes(n)));
+  return{q:`À propos de ${f.t.toLowerCase()}, qui soutient ceci ?`,quote:p[1],a:p[0],w:others.slice(0,3),x:`${p[0]} — fiche « ${f.t} ».`,ref:f.id}});
+ gens.push(()=>({...pick(QZ)}));
+ for(let i=0;i<8;i++){const g=pick(gens)();if(g&&g.w.length>=3)return g}
+ return {...pick(QZ)};
+}
+function showQuiz(z){
+ cur={type:"q"};
+ const opts=shuffle([z.a,...z.w.slice(0,3)]);
+ $("stage").innerHTML=`<span class="tag">Quiz surprise</span><h2 class="qtitle">${esc(z.q)}</h2>${z.quote?`<blockquote style="margin-top:18px">${esc(z.quote)}</blockquote>`:""}
+ <div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join("")}</div><div id="fb"></div>`;
+ document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+  const good=opts[b.dataset.i]===z.a;
+  S.total++;if(good)S.ok++;save();
+  document.querySelectorAll(".opt").forEach(o=>{o.disabled=true;if(opts[o.dataset.i]===z.a)o.classList.add("ok")});
+  if(!good)b.classList.add("ko");
+  $("fb").innerHTML=`<p class="fb">${good?"Bonne réponse.":"Raté : la réponse était « "+esc(z.a)+" »."}${z.x?`<small>${esc(z.x)}</small>`:""}</p>
+  <div class="acts"><button class="btn" id="next">Continuer</button><span class="hint">ou touche →</span></div>`;
+  $("next").onclick=next;$("next").focus({preventScroll:true});prog();
+ });
+}
+
+function prog(){
+ const n=F.filter(f=>S.seen[f.id]).length;
+ $("pcount").textContent=`${n} / ${F.length} fiches découvertes`;
+ $("pquiz").textContent=S.total?`Quiz : ${S.ok}/${S.total} bonnes réponses`:"";
+ $("pbar").style.width=(100*n/F.length)+"%";
+}
+
+// ── onglet acquis
+function renderSeen(){
+ const term=$("q").value.trim().toLowerCase();
+ const seen=F.filter(f=>S.seen[f.id]);
+ const cnt=c=>seen.filter(f=>f.cat===c).length;
+ $("stats").innerHTML=Object.entries(CATS).map(([k,v])=>`<div><b>${cnt(k)}<small style="font-size:16px;opacity:.6"> / ${F.filter(f=>f.cat===k).length}</small></b>${v[0]}</div>`).join("")+
+  (S.total?`<div><b>${Math.round(100*S.ok/S.total)} %</b>réussite aux quiz</div>`:"");
+ $("chips").innerHTML=[["all","Tout"],...Object.entries(CATS).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button class="chip" data-c="${k}" aria-pressed="${filter===k}">${l}</button>`).join("");
+ document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{filter=b.dataset.c;renderSeen()});
+ if(!seen.length){$("list").innerHTML=`<p class="empty">Rien pour l'instant : les fiches découvertes dans l'onglet « Découvrir » viendront se ranger ici.</p>`;return}
+ const txt=f=>(f.t+" "+f.sub+" "+f.lead+" "+(f.pts||[]).flat().join(" ")+" "+(f.q?f.q.t:"")).toLowerCase();
+ let h="";
+ for(const[k,v]of Object.entries(CATS)){
+  if(filter!=="all"&&filter!==k)continue;
+  const items=seen.filter(f=>f.cat===k&&(!term||txt(f).includes(term))).sort((a,b)=>a.t.localeCompare(b.t,"fr"));
+  if(!items.length)continue;
+  h+=`<div class="grp"><h3>${v[0]}<span>${items.length}</span></h3>${items.map(f=>`<details><summary><b>${f.t}</b><small>${f.cat==="philo"?f.sub.split(" · ")[0]:f.cat==="mot"?esc(f.d):""}</small></summary><div class="in">${body(f)}</div></details>`).join("")}</div>`;
+ }
+ $("list").innerHTML=h||`<p class="empty">Aucun résultat pour « ${esc(term)} ».</p>`;
+}
+
+// ── onglets
+function tab(t){
+ $("t-learn").setAttribute("aria-selected",t==="learn");$("t-seen").setAttribute("aria-selected",t==="seen");
+ $("v-learn").hidden=t!=="learn";$("v-seen").hidden=t!=="seen";
+ if(t==="seen")renderSeen();
+ if(location.hash!=="#"+(t==="seen"?"acquis":""))history.replaceState(null,"",t==="seen"?"#acquis":location.pathname+location.search);
+}
+$("t-learn").onclick=()=>tab("learn");$("t-seen").onclick=()=>tab("seen");
+$("q").oninput=renderSeen;
+addEventListener("hashchange",()=>tab(location.hash==="#acquis"?"seen":"learn"));
+addEventListener("keydown",e=>{if(e.key==="ArrowRight"&&!$("v-learn").hidden&&$("next")&&document.activeElement.tagName!=="INPUT")next()});
+
+// ── démarrage
+window.claude?.hot?.snapshot?.(()=>({cur}));
+const start=d=>{
+ const c=d?.cur;
+ if(c?.type==="f"&&byId[c.id]){cur=null;showFiche(byId[c.id])}else showFiche(draw());
+ tab(location.hash==="#acquis"?"seen":"learn");
+};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+// ── synchro entre appareils (si disponible)
+(async()=>{
+ try{
+  if(!window.claude?.use)return;
+  const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
+  if(!d||!u)return;
+  const id=await u.id();if(!id)return;
+  db=d;const r=db.doc("data/users/"+id+"/progress");
+  const snap=await r.get();
+  if(snap.exists)merge(snap.data());
+  ref=r;save();prog();if(!$("v-seen").hidden)renderSeen();
+  $("sync").textContent="Progression enregistrée sur ton compte.";
+ }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
